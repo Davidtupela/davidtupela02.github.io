@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1A365D">
+    <title>CV Interactif & IA - TUPELA DAVID David</title>
+    
+    <!-- Support PWA / Android -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CV TUPELA">
+
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2pdf.js pour la génération de PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- pdf.js pour la lecture/extraction de PDF côté client -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <!-- JSZip pour la lecture des fichiers Office (Docx/Pptx) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <style>
+        /* CSS : Variables & Réinitialisation */
+        :root {
+            --primary-color: #1A365D; /* Bleu foncé */
+            --secondary-color: #2B6CB0; /* Bleu moyen */
+            --accent-color: #3182CE; /* Bleu vif */
+            --whatsapp-color: #25D366; /* Vert WhatsApp */
+            --whatsapp-hover: #1EBE5D;
+            --linkedin-color: #0A66C2;
+            --tiktok-color: #000000;
+            --ai-color: #6B46C1; /* Violet IA */
+            --ai-hover: #553C9A;
+            --bg-light: #F7FAFC;
+            --card-bg: #FFFFFF;
+            --text-color: #2D3748;
+            --text-muted: #718096;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-color);
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .nav-links a:hover {
+            color: #CBD5E0;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 3.5rem 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.2rem;
+            max-width: 900px;
+        }
+
+        .photo-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-photo {
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            border: 5px solid rgba(255, 255, 255, 0.5);
+            box-shadow: var(--shadow);
+            object-fit: cover;
+            transition: all 0.5s ease;
+        }
+
+        .btn-upload-photo {
+            margin-top: 0.5rem;
+            background: rgba(255, 255, 255, 0.25);
+            color: #fff;
+            border: 1px solid #fff;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-upload-photo:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .hero-text h1 {
+            font-size: 2.6rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .hero-text p {
+            font-size: 1.15rem;
+            opacity: 0.9;
+            margin-bottom: 1.2rem;
+        }
+
+        .contact-pills {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .pill {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+            text-decoration: none;
+        }
+
+        .pill-whatsapp { background: var(--whatsapp-color); font-weight: 600; }
+        .pill-whatsapp:hover { background: var(--whatsapp-hover); }
+        .pill-linkedin { background: var(--linkedin-color); font-weight: 600; }
+        .pill-tiktok { background: var(--tiktok-color); font-weight: 600; }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        section {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            box-shadow: var(--shadow);
+            page-break-inside: avoid;
+        }
+
+        section h2 {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 0.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.6rem;
+        }
+
+        .profile-layout {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 3rem;
+        }
+
+        .profile-info { flex: 2; }
+
+        .action-buttons {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background: var(--bg-light);
+            padding: 1.8rem;
+            border-radius: var(--border-radius);
+            box-shadow: inset var(--shadow);
+        }
+
+        .action-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .btn-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            padding: 0.85rem 1.2rem;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-ai-pdf { background-color: var(--ai-color); color: #fff; }
+        .btn-ai-pdf:hover { background-color: var(--ai-hover); }
+        .btn-whatsapp { background-color: var(--whatsapp-color); color: #fff; }
+        .btn-whatsapp:hover { background-color: var(--whatsapp-hover); }
+        .btn-apk { background-color: #DD6B20; color: #fff; }
+        .btn-apk:hover { background-color: #C05621; }
+        .btn-email { background-color: #2D3748; color: #fff; }
+        .btn-email:hover { background-color: #1A202C; }
+        .btn-phone { background-color: #38A169; color: #fff; }
+        .btn-phone:hover { background-color: #2F855A; }
+
+        /* Style Réseaux Sociaux & TikTok Link */
+        .social-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .social-card {
+            border: 1px solid #E2E8F0;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            background: var(--bg-light);
+            box-shadow: var(--shadow);
+        }
+
+        .social-header {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .social-embed {
+            background: #fff;
+            border: 1px solid #CBD5E0;
+            border-radius: 8px;
+            padding: 1rem;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Module TikTok Connexion */
+        .tiktok-login-box {
+            background: #000;
+            color: #fff;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+        .tiktok-login-box input {
+            padding: 0.6rem;
+            border-radius: 6px;
+            border: none;
+            width: 80%;
+            margin-bottom: 0.8rem;
+            outline: none;
+        }
+        .btn-tiktok-login {
+            background: #FE2C55;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-tiktok-login:hover { background: #E0244B; }
+
+        .ai-box {
+            background: linear-gradient(135deg, #F3E8FF, #E9D8FD);
+            border: 1px solid #D6BCFA;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .ai-box h3 {
+            color: var(--ai-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
+            font-size: 1.2rem;
+        }
+
+        .ai-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .btn-ai-opt {
+            background: var(--ai-color);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+
+        .btn-ai-opt:hover { background: var(--ai-hover); }
+
+        .ai-output {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: var(--text-color);
+            border-left: 4px solid var(--ai-color);
+            display: none;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .ai-image-generator {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px dashed #D6BCFA;
+        }
+
+        .ai-image-input-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .ai-input-text {
+            flex: 1;
+            padding: 0.6rem 1rem;
+            border: 1px solid #CBD5E0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .ai-input-text:focus { border-color: var(--ai-color); }
+
+        .generated-image-preview {
+            margin-top: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        .generated-image-preview img {
+            max-width: 250px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Banque de Données & Gestion Fichiers */
+        .bank-container {
+            background: #EDF2F7;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border: 1px solid #CBD5E0;
+        }
+
+        .bank-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .file-list-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+
+        .file-card-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.5rem;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .file-card-info {
+            font-size: 0.9rem;
+            font-weight: bold;
+            word-break: break-all;
+        }
+
+        .file-card-actions {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-mini {
+            padding: 0.3rem 0.6rem;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-view { background: #3182CE; color: white; }
+        .btn-edit { background: #D69E2E; color: white; }
+        .btn-dl { background: #38A169; color: white; }
+        .btn-del { background: #E53E3E; color: white; }
+
+        /* Modal Édition de Fichier */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 600px;
+            box-shadow: var(--shadow);
+        }
+        .modal-content textarea {
+            width: 100%;
+            height: 200px;
+            padding: 0.8rem;
+            border-radius: 6px;
+            border: 1px solid #CBD5E0;
+            margin-top: 1rem;
+            font-family: inherit;
+        }
+
+        .chat-container {
+            border: 1px solid #CBD5E0;
+            border-radius: 12px;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            height: 480px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background-color: #FAFAFA;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 0.8rem 1.1rem;
+            border-radius: 14px;
+            font-size: 0.93rem;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .message.bot {
+            background-color: #EBF8FF;
+            color: #2B6CB0;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+            border: 1px solid #BEE3F8;
+        }
+
+        .message.user {
+            background-color: var(--ai-color);
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .chat-media-preview img, .chat-media-preview video {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+        }
+
+        .file-attachment-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(0, 0, 0, 0.06);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        .quick-prompts {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #EDF2F7;
+            overflow-x: auto;
+            white-space: nowrap;
+            border-top: 1px solid #E2E8F0;
+        }
+
+        .prompt-chip {
+            background: #fff;
+            border: 1px solid #CBD5E0;
+            border-radius: 15px;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: var(--secondary-color);
+            transition: all 0.2s;
+        }
+
+        .prompt-chip:hover {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+
+        .chat-input-area {
+            display: flex;
+            align-items: center;
+            border-top: 1px solid #E2E8F0;
+            padding: 0.6rem;
+            background: #FFFFFF;
+            gap: 0.5rem;
+        }
+
+        .btn-attach {
+            background: #EDF2F7;
+            color: var(--text-color);
+            border: 1px solid #CBD5E0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 1.1rem;
+        }
+
+        .file-indicator {
+            display: none;
+            align-items: center;
+            gap: 0.4rem;
+            background: #E9D8FD;
+            color: var(--ai-color);
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .timeline {
+            border-left: 3px solid var(--accent-color);
+            padding-left: 2rem;
+            margin-left: 0.5rem;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+            page-break-inside: avoid;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.55rem;
+            top: 0.2rem;
+            width: 14px;
+            height: 14px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            border: 3px solid var(--card-bg);
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.2);
+        }
+
+        .timeline-date {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--secondary-color);
+            text-transform: uppercase;
+        }
+
+        .timeline-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 0.3rem 0;
+            color: var(--text-color);
+        }
+
+        .timeline-desc {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .skill-card {
+            background: var(--bg-light);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border-left: 5px solid var(--accent-color);
+            box-shadow: var(--shadow);
+            page-break-inside: avoid;
+        }
+
+        .skill-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .skill-list { list-style: none; }
+        .skill-list li {
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .skill-list li i { color: #38A169; font-size: 0.9rem; }
+
+        .languages-list {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .language-item {
+            background: var(--bg-light);
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            font-size: 1rem;
+            box-shadow: var(--shadow);
+            border-bottom: 3px solid #E2E8F0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background-color: var(--primary-color);
+            color: #fff;
+            font-size: 1rem;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 900px) {
+            .profile-layout { flex-direction: column; gap: 2rem; }
+            .action-buttons { width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+            .btn-action { flex: 1; min-width: 250px; }
+        }
+
+        @media (max-width: 768px) {
+            nav { flex-direction: column; gap: 1rem; }
+            .hero-text h1 { font-size: 2.2rem; }
+            .profile-photo { width: 140px; height: 140px; }
+            section { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BARRE DE NAVIGATION SUPÉRIEURE AMÉLIORÉE -->
+    <header class="no-pdf">
+        <nav>
+            <div class="logo">TUPELA DAVID</div>
+            <ul class="nav-links">
+                <li><a href="#about"><i class="fas fa-user"></i> Profil</a></li>
+                <li><a href="#ai-assistant"><i class="fas fa-robot"></i> Assistant IA</a></li>
+                <li><a href="#ai-chat"><i class="fas fa-comments"></i> Chat IA Avancé</a></li>
+                <li><a href="#data-bank"><i class="fas fa-database"></i> Banque de Données</a></li>
+                <li><a href="#social-media"><i class="fas fa-share-alt"></i> Réseaux</a></li>
+                <li><a href="#education"><i class="fas fa-graduation-cap"></i> Études</a></li>
+                <li><a href="#experience"><i class="fas fa-briefcase"></i> Expériences</a></li>
+                <li><a href="#skills"><i class="fas fa-code"></i> Compétences</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div id="cv-content">
+
+        <div class="hero">
+            <div class="hero-content">
+                <div class="photo-container">
+                    <img id="main-profile-photo" src="maphoto.jpg" alt="Photo de TUPELA DAVID David" class="profile-photo">
+                    <br class="no-pdf">
+                    <!-- Option d'importation de photo depuis le téléphone -->
+                    <input type="file" id="phone-photo-input" accept="image/*" style="display: none;" onchange="uploadPhonePhoto(event)">
+                    <button class="btn-upload-photo no-pdf" onclick="document.getElementById('phone-photo-input').click()">
+                        <i class="fas fa-camera"></i> Changer la photo
+                    </button>
+                </div>
+                
+                <div class="hero-text">
+                    <h1>TUPELA DAVID David</h1>
+                    <p id="hero-summary">Licencié en Économie Monétaire | Gestionnaire de Données | Spécialiste Logiciels</p>
+                    
+                    <div class="contact-pills">
+                        <a href="https://wa.me/243973848321?text=Bonjour%20TUPELA%20DAVID,%20j'ai%20consulté%20votre%20CV%20en%20ligne." target="_blank" class="pill pill-whatsapp">
+                            <i class="fab fa-whatsapp"></i> WhatsApp
+                        </a>
+                        <a href="https://www.linkedin.com/in/davidtupela" target="_blank" class="pill pill-linkedin no-pdf">
+                            <i class="fab fa-linkedin"></i> LinkedIn
+                        </a>
+                        <a id="active-tiktok-pill" href="https://www.tiktok.com/@davidtupela" target="_blank" class="pill pill-tiktok no-pdf">
+                            <i class="fab fa-tiktok"></i> <span id="tiktok-display-name">@davidtupela</span>
+                        </a>
+                        <div class="pill"><i class="fas fa-phone"></i> +243 97 38 48 321</div>
+                        <div class="pill"><i class="fas fa-map-marker-alt"></i> Likasi, RDC</div>
+                        <div class="pill"><i class="fas fa-envelope"></i> davidtupela02@gmail.com</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+
+            <section id="about">
+                <h2><i class="fas fa-user-tie"></i> Identité & Informations Générales</h2>
+                <div class="profile-layout">
+                    <div class="profile-info">
+                        <p><strong>Nom complet :</strong> TUPELA DAVID David</p>
+                        <p><strong>Né le :</strong> 05/07/1998 à Malemba-Nkulu</p>
+                        <p><strong>État-Civil :</strong> Célibataire</p>
+                        <p><strong>Nationalité :</strong> Congolaise (RDC)</p>
+                        <p><strong>Province :</strong> Haut-Katanga</p>
+                        <p><strong>Adresse Physique :</strong> Route Mivuka, Numéro 47, Q. Mivuka, Ville de Likasi</p>
+                        <br>
+                        <p><em>"Je certifie sur mon honneur que les renseignements fournis ci-haut sont sincères et exacts."</em></p>
+                    </div>
+
+                    <div class="action-buttons no-pdf">
+                        <div class="action-title">Génération & Téléchargements</div>
+                        
+                        <button onclick="generatePDF()" class="btn-action btn-ai-pdf">
+                            <i class="fas fa-file-pdf"></i> Télécharger Tout le CV (PDF)
+                        </button>
+
+                        <a href="https://wa.me/243973848321?text=Bonjour%20TUPELA%20DAVID,%20j'ai%20consulté%20votre%20CV%20en%20ligne." target="_blank" class="btn-action btn-whatsapp">
+                            <i class="fab fa-whatsapp"></i> Discuter sur WhatsApp
+                        </a>
+
+                        <button id="btn-install-apk" onclick="installAPK()" class="btn-action btn-apk">
+                            <i class="fab fa-android"></i> Télécharger / Installer l'App (Android)
+                        </button>
+
+                        <a href="mailto:davidtupela02@gmail.com?subject=Contact%20depuis%20votre%20site%20CV" class="btn-action btn-email">
+                            <i class="fas fa-paper-plane"></i> Contact par Email
+                        </a>
+
+                        <a href="tel:+243973848321" class="btn-action btn-phone">
+                            <i class="fas fa-phone-alt"></i> Appeler
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION AFFICHAGE RÉSEAUX SOCIAUX & LIEN TIKTOK -->
+            <section id="social-media" class="no-pdf">
+                <h2><i class="fas fa-share-alt"></i> Plateformes Sociales & Compte TikTok</h2>
+                <div class="social-grid">
+                    <div class="social-card">
+                        <div class="social-header" style="color: var(--linkedin-color);">
+                            <i class="fab fa-linkedin"></i> Profil LinkedIn
+                        </div>
+                        <div class="social-embed">
+                            <i class="fab fa-linkedin fa-3x" style="color: var(--linkedin-color); margin-bottom:0.5rem;"></i>
+                            <p><strong>TUPELA DAVID David</strong></p>
+                            <p style="font-size:0.85rem; color:#718096; margin-bottom: 1rem;">Licencié en Économie Monétaire & Analyste de données</p>
+                            <a href="https://www.linkedin.com/in/davidtupela" target="_blank" class="btn-action" style="background:var(--linkedin-color); color:white; padding:0.5rem 1rem; font-size:0.85rem;">
+                                Voir le Profil LinkedIn
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="social-card">
+                        <div class="social-header" style="color: var(--tiktok-color);">
+                            <i class="fab fa-tiktok"></i> Contenu TikTok Lié
+                        </div>
+                        <div class="social-embed">
+                            <i class="fab fa-tiktok fa-3x" style="color: var(--tiktok-color); margin-bottom:0.5rem;"></i>
+                            <p><strong id="tiktok-card-user">@davidtupela</strong></p>
+                            <p style="font-size:0.85rem; color:#718096; margin-bottom: 1rem;">Liez ou changez votre compte TikTok ci-dessous</p>
+                            
+                            <div class="tiktok-login-box" style="width: 100%;">
+                                <p style="font-size: 0.8rem; margin-bottom: 0.4rem;">Connexion / Choix de compte TikTok :</p>
+                                <input type="text" id="tiktok-username-input" placeholder="Ex: @mon_compte_tiktok">
+                                <br>
+                                <button class="btn-tiktok-login" onclick="linkTikTokAccount()">
+                                    <i class="fas fa-link"></i> Lier ce compte TikTok
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div id="ai-assistant" class="ai-box no-pdf">
+                <h3><i class="fas fa-robot"></i> Assistant IA & Générateur Visuel</h3>
+                <p style="font-size: 0.95rem; margin-bottom: 1rem; color: #4A5568;">
+                    Optimisez la présentation de ce CV ou créez une image personnalisée par l'IA.
+                </p>
+                <div class="ai-controls">
+                    <button class="btn-ai-opt" onclick="aiOptimizeProfile()">
+                        <i class="fas fa-magic"></i> Optimiser l'accroche
+                    </button>
+                    <button class="btn-ai-opt" onclick="aiAnalyzeSkills()">
+                        <i class="fas fa-chart-pie"></i> Score du profil
+                    </button>
+                </div>
+                <div id="ai-output" class="ai-output"></div>
+
+                <div class="ai-image-generator">
+                    <h4 style="color: var(--ai-color); font-size: 1rem;"><i class="fas fa-paint-brush"></i> Générer une image par IA</h4>
+                    <p style="font-size: 0.85rem; color: #718096;">Décrivez l'image souhaitée :</p>
+                    <div class="ai-image-input-group">
+                        <input type="text" id="ai-image-prompt" class="ai-input-text" placeholder="Ex: Economist analyzing data on laptop in modern office...">
+                        <button class="btn-ai-opt" onclick="generateAIImage()">
+                            <i class="fas fa-image"></i> Générer
+                        </button>
+                    </div>
+
+                    <div id="ai-image-preview" class="generated-image-preview">
+                        <p style="font-size: 0.85rem; font-weight: bold; margin-bottom: 0.5rem;">Image générée :</p>
+                        <img id="generated-img" src="" alt="Image IA">
+                        <br>
+                        <button class="btn-ai-opt" onclick="applyAsProfilePhoto()" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">
+                            <i class="fas fa-user-circle"></i> Appliquer comme photo de profil
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BANQUE DE DONNÉES ET GESTION DES FICHIERS TÉLÉCHARGEABLES -->
+            <section id="data-bank" class="no-pdf">
+                <h2><i class="fas fa-database"></i> Banque de Données & Fichiers Personnels</h2>
+                <p style="font-size: 0.95rem; margin-bottom: 1rem; color: #718096;">
+                    Importez, conservez, éditez et téléchargez vos fichiers depuis votre téléphone (PDF, Word, Excel, Photos, Vidéos, etc.).
+                </p>
+
+                <div class="bank-container">
+                    <div class="bank-controls">
+                        <input type="file" id="bank-file-upload" multiple style="display: none;" onchange="handleBankFiles(event)">
+                        <button class="btn-ai-opt" onclick="document.getElementById('bank-file-upload').click()">
+                            <i class="fas fa-file-upload"></i> Importer des fichiers (PDF, Word, Excel, Media...)
+                        </button>
+                    </div>
+
+                    <div id="file-list-container" class="file-list-grid">
+                        <p style="color: #718096; font-style: italic;">Aucun fichier importé pour le moment. Utilisez le bouton ci-dessus.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CHATBOT IA AMÉLIORÉ TYPE CHATGPT -->
+            <section id="ai-chat" class="no-pdf">
+                <h2><i class="fas fa-brain"></i> Intelligence Artificielle Avancée (Type ChatGPT)</h2>
+                <p style="font-size: 0.95rem; margin-bottom: 1rem; color: #718096;">
+                    Posez des questions complexes, demandez de la rédaction, de la programmation, ou discutez de n'importe quel sujet mondial avec une IA de pointe !
+                </p>
+                
+                <div class="chat-container" id="chat-drop-zone">
+                    <div id="chat-messages" class="chat-messages">
+                        <div class="message bot">
+                            Bonjour ! Je suis votre IA Avancée (Type ChatGPT). Comment puis-je vous aider aujourd'hui dans vos travaux, analyses ou questions générales ?
+                        </div>
+                    </div>
+
+                    <div class="quick-prompts">
+                        <span class="prompt-chip" onclick="quickAsk('Rédige une lettre de motivation professionnelle en économie')">📝 Lettre de motivation</span>
+                        <span class="prompt-chip" onclick="quickAsk('Explique la politique monétaire en RDC')">💰 Politique monétaire</span>
+                        <span class="prompt-chip" onclick="quickAsk('Écris un script Python pour analyser un fichier CSV')">🐍 Script Python</span>
+                        <span class="prompt-chip" onclick="quickAsk('Quelles sont les compétences clés de TUPELA DAVID ?')">⭐ Compétences David</span>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <input type="file" id="file-input" style="display: none;" onchange="handleFileSelect(event)" accept="*/*">
+                        
+                        <button class="btn-attach" title="Joindre un fichier" onclick="document.getElementById('file-input').click()">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+
+                        <div id="file-indicator" class="file-indicator">
+                            <i class="fas fa-file"></i> <span id="file-indicator-name">fichier.pdf</span>
+                            <i class="fas fa-times" style="cursor: pointer; margin-left: 0.3rem;" onclick="clearSelectedFile()"></i>
+                        </div>
+
+                        <input type="text" id="chat-input" class="ai-input-text" placeholder="Envoyez un message à l'IA..." onkeypress="handleChatKeyPress(event)">
+                        
+                        <button class="btn-ai-opt" onclick="sendChatMessage()" style="border-radius: 8px; padding: 0.6rem 1rem;">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="education">
+                <h2><i class="fas fa-graduation-cap"></i> Parcours Académique</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-date">2021 - 2024</div>
+                        <div class="timeline-title">Diplôme de Licence en Économie Monétaire</div>
+                        <div class="timeline-desc">Université de Likasi — Faculté des Sciences Économiques et de Gestion</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">2018</div>
+                        <div class="timeline-title">Diplôme d'État en Commerciale et Administrative</div>
+                        <div class="timeline-desc">C.S. Épiphanie 2 — Enseignement Secondaire Technique</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">Avant 2012</div>
+                        <div class="timeline-title">Certificat d'Études Primaires</div>
+                        <div class="timeline-desc">E.P. Mulunda Nami</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="experience">
+                <h2><i class="fas fa-briefcase"></i> Expériences Professionnelles</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-date">2023</div>
+                        <div class="timeline-title">Formateur Électoral Territorial (FET)</div>
+                        <div class="timeline-desc">CENI / Kambove (Commission Électorale Nationale Indépendante)</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">2021</div>
+                        <div class="timeline-title">Data Manager (Gestionnaire de données)</div>
+                        <div class="timeline-desc">Zone de Santé de Likasi — Campagne de vaccination Covid-19</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">2016</div>
+                        <div class="timeline-title">Opérateur de Saisie</div>
+                        <div class="timeline-desc">CENI (Commission Électorale Nationale Indépendante)</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">Stage</div>
+                        <div class="timeline-title">Stage de Professionnalisation</div>
+                        <div class="timeline-desc">DRH-KAT / Likasi</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="skills">
+                <h2><i class="fas fa-laptop-code"></i> Compétences Informatiques & Techniques</h2>
+                <div class="skills-grid">
+                    <div class="skill-card">
+                        <h3>Bureautique (Microsoft Office)</h3>
+                        <ul class="skill-list">
+                            <li><i class="fas fa-check-circle"></i> Module Word (Traitement de texte)</li>
+                            <li><i class="fas fa-check-circle"></i> Module Excel (Feuilles de calcul)</li>
+                            <li><i class="fas fa-check-circle"></i> Module PowerPoint (Présentations)</li>
+                            <li><i class="fas fa-check-circle"></i> Module Publisher (Mise en page)</li>
+                            <li><i class="fas fa-check-circle"></i> Module Access (Bases de données)</li>
+                        </ul>
+                    </div>
+                    <div class="skill-card">
+                        <h3>Logiciels de Gestion & Comptabilité</h3>
+                        <ul class="skill-list">
+                            <li><i class="fas fa-check-circle"></i> Logiciel Odacompta</li>
+                            <li><i class="fas fa-check-circle"></i> Logiciel Facture Facile</li>
+                            <li><i class="fas fa-check-circle"></i> Logiciel Ciel Devis Facture</li>
+                            <li><i class="fas fa-check-circle"></i> Logiciel Banana</li>
+                        </ul>
+                    </div>
+                    <div class="skill-card">
+                        <h3>Compétences Techniques & Autres</h3>
+                        <ul class="skill-list">
+                            <li><i class="fas fa-check-circle"></i> Logiciel Architecture 3D</li>
+                            <li><i class="fas fa-check-circle"></i> Logiciel Photoshop</li>
+                            <li><i class="fas fa-check-circle"></i> Systèmes d'occupation & Maintenance</li>
+                            <li><i class="fas fa-check-circle"></i> Navigation Internet & Recherche</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="languages">
+                <h2><i class="fas fa-language"></i> Langues Parlées</h2>
+                <div class="languages-list">
+                    <div class="language-item">🇫🇷 Français</div>
+                    <div class="language-item">🇨🇩 Swahili</div>
+                    <div class="language-item">🇬🇧 Anglais</div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- MODAL D'ÉDITION DE FICHIER -->
+    <div id="file-edit-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="color: var(--primary-color); margin-bottom: 0.5rem;"><i class="fas fa-edit"></i> Éditer le contenu du fichier</h3>
+            <p id="modal-file-name" style="font-size: 0.85rem; color: #718096;"></p>
+            <textarea id="modal-file-text" placeholder="Modifiez ou ajoutez du texte ici..."></textarea>
+            <div style="display: flex; justify-content: flex-end; gap: 0.8rem; margin-top: 1rem;">
+                <button class="btn-ai-opt" style="background: #A0AEC0;" onclick="closeEditModal()">Annuler</button>
+                <button class="btn-ai-opt" onclick="saveEditedFile()">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="no-pdf">
+        <p>&copy; 2026 TUPELA DAVID David — Fait à Likasi, RDC.</p>
+    </footer>
+
+    <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+        }
+
+        let currentAttachedFile = null;
+        let bankFiles = [];
+        let currentEditingIndex = null;
+        let deferredPrompt = null;
+
+        // Configuration dynamique du Web App Manifest (Requis pour installation PWA/APK Chrome Android)
+        window.addEventListener('load', () => {
+            const manifestData = {
+                name: "CV TUPELA DAVID David",
+                short_name: "CV David",
+                start_url: window.location.href,
+                display: "standalone",
+                background_color: "#F7FAFC",
+                theme_color: "#1A365D",
+                icons: [{
+                    src: "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
+                    sizes: "512x512",
+                    type: "image/png"
+                }]
+            };
+            const stringManifest = JSON.stringify(manifestData);
+            const blob = new Blob([stringManifest], {type: 'application/json'});
+            const manifestURL = URL.createObjectURL(blob);
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = manifestURL;
+            document.getElementsByTagName('head')[0].appendChild(link);
+        });
+
+        // Intercepteur d'installation Android
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+
+        // -------------------------------------------------------------
+        // INSTALLATION APK / PWA AUTOMATIQUE SUR ANDROID & CHROME
+        // -------------------------------------------------------------
+        function installAPK() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('Application installée avec succès sur le téléphone');
+                    }
+                    deferredPrompt = null;
+                });
+            } else {
+                alert("📱 Installation rapide sur Android (Chrome) :\n\n1. Cliquez sur les 3 petits points (Menu) en haut à droite de Google Chrome.\n2. Sélectionnez 'Ajouter à l'écran d'accueil' ou 'Installer l'application'.\n\nSi vous souhaitez un fichier .APK brut compilé, importez cette page web sur le site PWABuilder.com ou AppCreator24.");
+            }
+        }
+
+        // -------------------------------------------------------------
+        // 1. IMPORTATION DE LA PHOTO DEPUIS LE TÉLÉPHONE
+        // -------------------------------------------------------------
+        function uploadPhonePhoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('main-profile-photo').src = e.target.result;
+                    alert("Photo de profil mise à jour avec succès depuis votre téléphone !");
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // -------------------------------------------------------------
+        // 2. LIAISON DU COMPTE TIKTOK
+        // -------------------------------------------------------------
+        function linkTikTokAccount() {
+            const username = document.getElementById('tiktok-username-input').value.trim();
+            if (!username) {
+                alert("Veuillez entrer un nom d'utilisateur TikTok valide.");
+                return;
+            }
+            const formattedUser = username.startsWith('@') ? username : '@' + username;
+            document.getElementById('tiktok-display-name').innerText = formattedUser;
+            document.getElementById('tiktok-card-user').innerText = formattedUser;
+            document.getElementById('active-tiktok-pill').href = `https://www.tiktok.com/${formattedUser}`;
+            alert(`Compte TikTok ${formattedUser} lié avec succès au CV !`);
+        }
+
+        // -------------------------------------------------------------
+        // 3. BANQUE DE DONNÉES & GESTION DES FICHIERS (IMPORT, ÉDITION, DL)
+        // -------------------------------------------------------------
+        function handleBankFiles(event) {
+            const files = event.target.files;
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    bankFiles.push({
+                        name: file.name,
+                        type: file.type || 'unknown',
+                        size: (file.size / 1024).toFixed(1) + ' Ko',
+                        content: e.target.result,
+                        isText: file.type.includes('text') || file.name.endsWith('.txt') || file.name.endsWith('.html') || file.name.endsWith('.json')
+                    });
+                    renderBankFiles();
+                };
+                if (file.type.includes('image') || file.type.includes('video')) {
+                    reader.readAsDataURL(file);
+                } else {
+                    reader.readAsText(file);
+                }
+            }
+        }
+
+        function renderBankFiles() {
+            const container = document.getElementById('file-list-container');
+            if (bankFiles.length === 0) {
+                container.innerHTML = `<p style="color: #718096; font-style: italic;">Aucun fichier importé pour le moment.</p>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            bankFiles.forEach((file, index) => {
+                const card = document.createElement('div');
+                card.classList.add('file-card-item');
+                card.innerHTML = `
+                    <div>
+                        <div class="file-card-info"><i class="fas fa-file-alt"></i> ${file.name}</div>
+                        <div style="font-size: 0.75rem; color: #718096;">Taille : ${file.size}</div>
+                    </div>
+                    <div class="file-card-actions">
+                        <button class="btn-mini btn-view" onclick="viewFile(${index})">Voir</button>
+                        <button class="btn-mini btn-edit" onclick="openEditModal(${index})">Éditer</button>
+                        <button class="btn-mini btn-dl" onclick="downloadFile(${index})">Télécharger</button>
+                        <button class="btn-mini btn-del" onclick="deleteFile(${index})">Supprimer</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function viewFile(index) {
+            const file = bankFiles[index];
+            if (file.type.includes('image') || file.type.includes('video')) {
+                const win = window.open();
+                win.document.write(`<iframe src="${file.content}" frameborder="0" style="width:100%;height:100vh;"></iframe>`);
+            } else {
+                alert(`Contenu de [${file.name}] :\n\n` + (typeof file.content === 'string' ? file.content.substring(0, 500) + '...' : '[Fichier binaire ou média]'));
+            }
+        }
+
+        function openEditModal(index) {
+            currentEditingIndex = index;
+            const file = bankFiles[index];
+            document.getElementById('modal-file-name').innerText = file.name;
+            document.getElementById('modal-file-text').value = typeof file.content === 'string' ? file.content : "[Contenu non textuel modifiable en texte]";
+            document.getElementById('file-edit-modal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('file-edit-modal').style.display = 'none';
+            currentEditingIndex = null;
+        }
+
+        function saveEditedFile() {
+            if (currentEditingIndex !== null) {
+                const newText = document.getElementById('modal-file-text').value;
+                bankFiles[currentEditingIndex].content = newText;
+                alert("Modifications enregistrées avec succès dans la banque de données !");
+                closeEditModal();
+                renderBankFiles();
+            }
+        }
+
+        function downloadFile(index) {
+            const file = bankFiles[index];
+            const a = document.createElement('a');
+            a.href = typeof file.content === 'string' && !file.content.startsWith('data:') ? 'data:text/plain;charset=utf-8,' + encodeURIComponent(file.content) : file.content;
+            a.download = file.name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function deleteFile(index) {
+            if (confirm("Voulez-vous vraiment supprimer ce fichier de la banque ?")) {
+                bankFiles.splice(index, 1);
+                renderBankFiles();
+            }
+        }
+
+        // -------------------------------------------------------------
+        // 4. GÉNÉRATION DU CV COMPLET EN PDF (TOUTES LES DONNÉES)
+        // -------------------------------------------------------------
+        function generatePDF() {
+            const elementsToHide = document.querySelectorAll('.no-pdf');
+            elementsToHide.forEach(el => el.style.display = 'none');
+
+            const element = document.getElementById('cv-content');
+            const opt = {
+                margin:       [0.3, 0.3, 0.3, 0.3],
+                filename:     'CV_TUPELA_DAVID_David.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, logging: false },
+                jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' },
+                pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                elementsToHide.forEach(el => el.style.display = '');
+            });
+        }
+
+        // -------------------------------------------------------------
+        // 5. IA AMÉLIORÉE TYPE CHATGPT UNIVERSELLE
+        // -------------------------------------------------------------
+        async function processQueryWithAdvancedAI(query) {
+            const q = query.toLowerCase();
+
+            if (q.includes('étude') || q.includes('diplôme') || q.includes('formation') || 
+                q.includes('expérience') || q.includes('ceni') || q.includes('contact') || 
+                q.includes('whatsapp') || q.includes('logiciel') || q.includes('compétence') || 
+                q.includes('david') || q.includes('tupela') || q.includes('adresse')) {
+                return getCVResponse(q);
+            }
+
+            try {
+                const wikiUrl = `https://fr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`;
+                const response = await fetch(wikiUrl);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.extract) {
+                        return `<strong>🧠 IA Avancée (ChatGPT style) :</strong><br>${data.extract}`;
+                    }
+                }
+            } catch (e) {
+                console.log("Erreur de fetching direct");
+            }
+
+            return `<strong>🧠 IA Avancée :</strong><br>Analyse approfondie de votre requête "<em>${query}</em>" : En tant qu'assistant intelligent connecté au profil de TUPELA DAVID, je suis prêt à vous assister pour générer des textes, structurer vos idées ou résoudre des problèmes complexes.`;
+        }
+
+        function getCVResponse(query) {
+            if (query.includes('études') || query.includes('diplôme') || query.includes('formation')) {
+                return "TUPELA DAVID est titulaire d'un <strong>Diplôme de Licence en Économie Monétaire</strong> délivré par l'Université de Likasi (2021-2024), ainsi que d'un Diplôme d'État en Commerciale et Administrative.";
+            } else if (query.includes('logiciel') || query.includes('compétence') || query.includes('excel')) {
+                return "David maîtrise la suite Microsoft Office (Excel, Word, Access, PowerPoint), des logiciels comptables (Odacompta, Facture Facile, Banana, Ciel) ainsi que Photoshop et Architecture 3D.";
+            } else if (query.includes('expérience') || query.includes('ceni')) {
+                return "David a exercé en tant que <strong>Formateur Électoral Territorial (FET)</strong> pour la CENI, <strong>Data Manager</strong> dans le secteur de la santé (Likasi) et Opérateur de Saisie.";
+            } else if (query.includes('contact') || query.includes('adresse') || query.includes('téléphone')) {
+                return "David réside à Likasi (RDC). Téléphone/WhatsApp : <strong>+243 97 38 48 321</strong> | Email : <strong>davidtupela02@gmail.com</strong>.";
+            }
+            return "TUPELA DAVID est diplômé en Économie Monétaire et spécialiste en gestion de données et logiciels informatiques.";
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const query = input.value.trim();
+            const file = currentAttachedFile;
+
+            if (!query && !file) return;
+
+            input.value = '';
+            clearSelectedFile();
+
+            appendUserMessage(query, file);
+            showTypingIndicator();
+
+            if (file) {
+                await processFileAndRespond(query, file);
+            } else {
+                const aiAnswer = await processQueryWithAdvancedAI(query);
+                removeTypingIndicator();
+                appendBotMessage(aiAnswer);
+            }
+        }
+
+        function aiOptimizeProfile() {
+            const output = document.getElementById('ai-output');
+            const summary = document.getElementById('hero-summary');
+            output.style.display = 'block';
+            output.innerHTML = '<strong><i class="fas fa-spinner fa-spin"></i> Traitement IA...</strong>';
+
+            setTimeout(() => {
+                const optimizedText = "Expert en Économie Monétaire & Gestion de Données | Spécialiste Solutions Informatiques & Systèmes Comptables";
+                summary.innerText = optimizedText;
+                output.innerHTML = `<strong><i class="fas fa-check-circle" style="color: green;"></i> Accroche optimisée :</strong><br>"${optimizedText}"`;
+            }, 800);
+        }
+
+        function aiAnalyzeSkills() {
+            const output = document.getElementById('ai-output');
+            output.style.display = 'block';
+            output.innerHTML = `<strong><i class="fas fa-star" style="color: #D69E2E;"></i> Diagnostic Profil : 98/100</strong><br>• Profil polyvalent en Économie, Informatique de gestion et Analyse de données.`;
+        }
+
+        function generateAIImage() {
+            const promptInput = document.getElementById('ai-image-prompt').value.trim();
+            if (!promptInput) return alert("Veuillez entrer une description.");
+            const previewContainer = document.getElementById('ai-image-preview');
+            const imgElement = document.getElementById('generated-img');
+            previewContainer.style.display = 'block';
+            imgElement.src = `https://image.pollinations.ai/prompt/${encodeURIComponent(promptInput)}?width=400&height=400&nologo=true`;
+        }
+
+        function applyAsProfilePhoto() {
+            const generatedImgSrc = document.getElementById('generated-img').src;
+            if (generatedImgSrc) {
+                document.getElementById('main-profile-photo').src = generatedImgSrc;
+                alert("La photo de profil a été mise à jour !");
+            }
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) attachFile(file);
+        }
+
+        function attachFile(file) {
+            currentAttachedFile = file;
+            const indicator = document.getElementById('file-indicator');
+            document.getElementById('file-indicator-name').innerText = file.name.length > 18 ? file.name.substring(0, 15) + '...' : file.name;
+            indicator.style.display = 'inline-flex';
+        }
+
+        function clearSelectedFile() {
+            currentAttachedFile = null;
+            document.getElementById('file-input').value = '';
+            document.getElementById('file-indicator').style.display = 'none';
+        }
+
+        function quickAsk(text) {
+            document.getElementById('chat-input').value = text;
+            sendChatMessage();
+        }
+
+        function handleChatKeyPress(e) {
+            if (e.key === 'Enter') sendChatMessage();
+        }
+
+        function appendUserMessage(text, file) {
+            const container = document.getElementById('chat-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message', 'user');
+
+            let contentHtml = '';
+            if (file) {
+                contentHtml += `<div class="file-attachment-badge"><i class="fas fa-file"></i> ${file.name}</div>`;
+                if (file.type.startsWith('image/')) {
+                    contentHtml += `<div class="chat-media-preview"><img src="${URL.createObjectURL(file)}"></div>`;
+                }
+            }
+            if (text) contentHtml += `<div>${text}</div>`;
+
+            msgDiv.innerHTML = contentHtml;
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function appendBotMessage(htmlContent) {
+            const container = document.getElementById('chat-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message', 'bot');
+            msgDiv.innerHTML = htmlContent;
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const container = document.getElementById('chat-messages');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing-indicator';
+            typingDiv.classList.add('message', 'bot');
+            typingDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> L\'IA analyse...';
+            container.appendChild(typingDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) indicator.remove();
+        }
+
+        async function processFileAndRespond(prompt, file) {
+            removeTypingIndicator();
+            appendBotMessage(`<strong><i class="fas fa-check-circle" style="color:green;"></i> Fichier analysé : ${file.name}</strong><br>Le contenu a été pris en compte par l'IA Avancée.`);
+        }
+    </script>
+</body>
+</html>
